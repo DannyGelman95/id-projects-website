@@ -1,74 +1,37 @@
 """Builds the I&D Projects website: python3 build.py
-All wording lives in TEXT below, once per language. Output goes to public/."""
+The wording is in content.py. Output goes to public/ (or to the folder given as the first argument,
+as a preview whose links also work without a web server)."""
+import hashlib, json, re, shutil, sys
+from html import escape
 from pathlib import Path
-from html import escape as e
+from urllib.parse import quote
+import content as C
 
-EMAIL = "info@id-projects.com"
 SITE = "https://id-projects.com"
-OUT = Path(__file__).parent / "public"
-
-TEXT = {
- "he": dict(
-  dir="rtl", path="", other="en/index.html", other_name="English", other_lang="en",
-  title="I&D Projects | אפליקציות בהתאמה אישית, כתיבה טכנית, הדרכה, ייעוץ וניהול פרויקטים",
-  desc="I&D Projects מגדירה, בונה, מתעדת ומטמיעה מערכות לחברות: אפליקציות בהתאמה אישית, כתיבה טכנית, הדרכה, ייעוץ וניהול פרויקטים.",
-  skip="דילוג לתוכן", nav=[("services","שירותים"),("how","איך עובדים"),("about","מי אנחנו")], cta="כתבו לנו", contact="יצירת קשר",
-  h1="מבינים, בונים, מסבירים",
-  sub="אפליקציות בהתאמה אישית, כתיבה טכנית, הדרכה, ייעוץ וניהול פרויקטים, מצוות אחד.",
-  apps=("אפליקציות בהתאמה אישית","כשאין מוצר מדף שמתאים לדרך שבה אתם עובדים, אנחנו מגדירים איתכם את הדרישות ובונים אפליקציה סביב התהליך שלכם."),
-  services=[("כתיבה טכנית","מדריכים, הוראות עבודה, נהלים ומסמכי אפיון, בשפה ברורה ובמבנה שקל למצוא בו תשובה."),
-            ("הדרכה","הדרכות לעובדים וחומרי לימוד, מותאמים למערכת שלכם ולאנשים שמשתמשים בה."),
-            ("ייעוץ","עזרה בבחירת כלים, בסידור תהליכי עבודה ובהחלטה מה לבנות ומה לקנות."),
-            ("ניהול פרויקטים","תוכנית, לוח זמנים ואחריות ברורה, עם תמונת מצב אחת שכולם רואים.")],
-  sh="השירותים", hh="איך עובדים", contents="תוכן הדף",
-  steps=[("מגדירים","מבינים מה צריך וכותבים דרישות ברורות."),("בונים","מפתחים בשלבים ומראים לכם תוך כדי."),
-         ("מתעדים","כותבים מדריכים שאנשים באמת קוראים."),("מדריכים","מלמדים את הצוות עד שהוא מסתדר לבד.")],
-  ah="מי אנחנו",
-  ap="אתם עובדים ישירות עם שני האנשים שהקימו את החברה, מהשיחה הראשונה ועד הסוף.",
-  people=[("ינון קנר",'מנכ"ל ומייסד שותף'),("דני גלמן",'משנה למנכ"ל ומייסד שותף')],
-  ch="ספרו לנו מה אתם צריכים",
-  cp="כמה שורות מספיקות: מה המערכת או התהליך, מה לא עובד היום ומתי צריך את זה.",
-  # Sample screens and documents shown as pictures
-  app=dict(name="קריאות שירות", menu=["קריאות","לקוחות","ציוד","דוחות"], title="קריאות פתוחות", new="קריאה חדשה",
-    rows=[("החלפת מסנן במשאבה","אתר צפון","בטיפול",0),("בדיקה תקופתית","מחסן ראשי","מתוכנן",0),("תקלה בלוח חשמל","קו 2","דחוף",1),("כיול חיישן","מעבדה","בטיפול",0)]),
-  doc=dict(title="החלפת מסנן במשאבה", sub="הוראת עבודה, 3 שלבים", note="שימו לב: אין לפתוח את המכסה תחת לחץ.",
-    steps=["סגרו את ברז הכניסה וודאו שהלחץ ירד לאפס.","פתחו את המכסה והוציאו את המסנן הישן.","הכניסו מסנן חדש, כשהחץ בכיוון הזרימה."]),
-  slide=("איך פותחים קריאת שירות","תרגול: פתחו קריאה על תקלה בקו 2 ושייכו אותה לטכנאי."),
-  compare=dict(title="לקנות או לבנות?", cols=("מוצר מדף","פיתוח"),
-    rows=[("התאמה לתהליך","חלקית","מלאה",2),("זמן עד שימוש","קצר","בינוני",1),("שינויים בהמשך","מוגבל","חופשי",2)]),
-  plan=("תוכנית הפרויקט",["דרישות","פיתוח","תיעוד","הדרכה"])),
- "en": dict(
-  dir="ltr", path="en/", other="../index.html", other_name="עברית", other_lang="he",
-  title="I&D Projects | Custom applications, technical writing, training, consulting and project management",
-  desc="I&D Projects defines, builds, documents and rolls out systems for companies: custom applications, technical writing, training, consulting and project management.",
-  skip="Skip to content", nav=[("services","Services"),("how","How we work"),("about","About")], cta="Write to us", contact="Contact",
-  h1="We understand it, build it and explain it",
-  sub="Custom applications, technical writing, training, consulting and project management, from one team.",
-  apps=("Custom applications","When no off-the-shelf product fits the way you work, we define the requirements with you and build an application around your process."),
-  services=[("Technical writing","Guides, work instructions, procedures and specifications, in plain language and organised so answers are easy to find."),
-            ("Training","Staff training and learning materials, made for your system and the people who use it."),
-            ("Consulting","Help choosing tools, sorting out work processes and deciding what to build and what to buy."),
-            ("Project management","A plan, a schedule and clear ownership, with one status picture that everyone can see.")],
-  sh="Services", hh="How we work", contents="On this page",
-  steps=[("Define","We learn what you need and write clear requirements."),("Build","We develop in stages and show you as we go."),
-         ("Document","We write guides that people actually read."),("Train","We teach your team until they manage on their own.")],
-  ah="About us",
-  ap="You work directly with the two people who founded the company, from the first conversation to the end.",
-  people=[("Inon Kanner","CEO and co-founder"),("Danny Gelman","Deputy CEO and co-founder")],
-  ch="Tell us what you need",
-  cp="A few lines are enough: what the system or process is, what isn't working today and when you need it.",
-  app=dict(name="Service desk", menu=["Requests","Customers","Equipment","Reports"], title="Open requests", new="New request",
-    rows=[("Replace pump filter","North site","In progress",0),("Periodic inspection","Main warehouse","Planned",0),("Electrical panel fault","Line 2","Urgent",1),("Calibrate sensor","Laboratory","In progress",0)]),
-  doc=dict(title="Replacing the pump filter", sub="Work instruction, 3 steps", note="Caution: never open the cover under pressure.",
-    steps=["Close the inlet valve and check that the pressure drops to zero.","Open the cover and take out the old filter.","Insert a new filter with the arrow in the flow direction."]),
-  slide=("How to open a service request","Exercise: open a request for a fault on line 2 and assign it to a technician."),
-  compare=dict(title="Buy or build?", cols=("Off the shelf","Custom"),
-    rows=[("Fits your process","Partly","Fully",2),("Time until in use","Short","Medium",1),("Later changes","Limited","Open",2)]),
-  plan=("Project plan",["Define","Build","Document","Train"])),
-}
-
+ROOT = Path(__file__).parent
+PREVIEW = len(sys.argv) > 1
+OUT = Path(sys.argv[1]) if PREVIEW else ROOT / "public"
+if PREVIEW:
+    shutil.copytree(ROOT / "public", OUT, dirs_exist_ok=True)
 LOGO = '<span class="logo">I<i>&amp;</i>D Projects</span>'
 HIDE = 'aria-hidden="true"'
+version = lambda f: "" if PREVIEW else "?v=" + hashlib.md5((ROOT / "public" / f).read_bytes()).hexdigest()[:8]
+
+
+def tr(x, i):
+    """Picks one language out of every "Hebrew || English" string."""
+    if isinstance(x, str):
+        return x.split("||")[i] if "||" in x else x
+    if isinstance(x, dict):
+        return {k: tr(v, i) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [tr(v, i) for v in x]
+    return x
+
+
+e = escape
+lis = lambda items: "".join(f"<li>{e(x)}</li>" for x in items)
+
 
 def pictures(t):
     a, d, s, c, p = t["app"], t["doc"], t["slide"], t["compare"], t["plan"]
@@ -81,78 +44,174 @@ def pictures(t):
     comp = f'<div class="pc cmp" {HIDE}><b>{e(c["title"])}</b><div><span></span><span>{e(c["cols"][0])}</span><span>{e(c["cols"][1])}</span></div>' + "".join(f'<div><span>{e(q)}</span><span{y(w == 1)}>{e(l)}</span><span{y(w == 2)}>{e(r)}</span></div>' for q, l, r, w in c["rows"]) + "</div>"
     bars = [("28%", "0%"), ("44%", "22%"), ("34%", "48%"), ("20%", "80%")]
     plan = f'<div class="pc gan" {HIDE}><b>{e(p[0])}</b>' + "".join(f'<div{" class=h" if i == 3 else ""}><span>{e(n)}</span><u style="--n:{w};--s:{o}"></u></div>' for i, (n, (w, o)) in enumerate(zip(p[1], bars))) + "</div>"
-    return app, doc, slide, comp, plan
+    return [app, doc, slide, comp, plan]
 
-def page(lang, t):
-    up = "../" if t["path"] else ""
-    app, doc, slide, comp, plan = pictures(t)
-    services = "\n".join(f'    <li><div class="tx"><h3>{e(a)}</h3><p>{e(b)}</p></div>{pic}</li>' for (a, b), pic in zip([t["apps"]] + t["services"], [app, doc, slide, comp, plan]))
-    contents = "".join(f'<a href="#{i}">{e(n)}</a>' for i, n in t["nav"] + [("contact", t["contact"])])
-    steps = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in t["steps"])
-    people = "".join(f'<li><span class="nm">{e(a)}</span><span>{e(b)}</span></li>' for a, b in t["people"])
-    return f'''<!DOCTYPE html>
-<html lang="{lang}" dir="{t["dir"]}">
+
+class Site:
+    def __init__(self, i):
+        self.i, self.lang, self.dir, self.base = i, ["he", "en"][i], ["rtl", "ltr"][i], ["", "en/"][i]
+        for name in "NAV UI HOME STEPS SERVICES SERVICES_PAGE PROJECTS_PAGE NOTE PROJECTS CLIENTS_PAGE CLIENTS ABOUT PEOPLE CAREERS FIELDS CONTACT PICS DEMOS".split():
+            setattr(self, name, tr(getattr(C, name), i))
+        self.pics = pictures(self.PICS)
+        self.pic = dict(zip([p["slug"] for p in self.PROJECTS], self.pics))
+
+    # Links in templates: @/page/ is a page in this language, #/file is a shared file
+    def write(self, path, title, desc, body, here=None):
+        full = self.base + path
+        up = "../" * full.count("/")
+        other = ["en/", ""][self.i] + path
+        tail = "index.html" if PREVIEW else ""
+        u = self.UI
+        nav = "".join(f'<a href="@/{p}"{chr(32) + "aria-current=" + (chr(34) + "page" + chr(34) if p == path else chr(34) + "true" + chr(34)) if path.startswith(p) else ""}>{e(n)}</a>' for p, n in self.NAV)
+        contact_here = ' aria-current="page"' if path == "contact/" else ""
+        mails = "".join(self.mail(k, plain=True) for k, *_ in self.PEOPLE)
+        h = f'''<!DOCTYPE html>
+<html lang="{self.lang}" dir="{self.dir}">
 <head>
 <meta charset="utf-8">
-<title>{e(t["title"])}</title>
+<title>{e(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{e(t["desc"])}">
+<meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#ffffff">
-<link rel="canonical" href="{SITE}/{t["path"]}">
-<link rel="alternate" hreflang="he" href="{SITE}/">
-<link rel="alternate" hreflang="en" href="{SITE}/en/">
-<link rel="alternate" hreflang="x-default" href="{SITE}/">
+<link rel="canonical" href="{SITE}/{full}">
+<link rel="alternate" hreflang="he" href="{SITE}/{path}">
+<link rel="alternate" hreflang="en" href="{SITE}/en/{path}">
+<link rel="alternate" hreflang="x-default" href="{SITE}/{path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="I&amp;D Projects">
-<meta property="og:title" content="{e(t["h1"])}">
-<meta property="og:description" content="{e(t["desc"])}">
-<meta property="og:url" content="{SITE}/{t["path"]}">
-<meta property="og:image" content="{SITE}/share-{lang}.png">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}/{full}">
+<meta property="og:image" content="{SITE}/share-{self.lang}.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
-<link rel="stylesheet" href="{up}style.css">
+<link rel="icon" href="#/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="#/apple-touch-icon.png">
+<link rel="stylesheet" href="#/style.css{version("style.css")}">
+<script defer src="#/site.js{version("site.js")}"></script>
 </head>
 <body>
-<a class="skip" href="#main">{t["skip"]}</a>
-<header><div class="w">{LOGO}
-  <nav>{"".join(f'<a href="#{i}">{e(n)}</a>' for i, n in t["nav"])}</nav>
-  <a class="lang" href="{t["other"]}" lang="{t["other_lang"]}" hreflang="{t["other_lang"]}">{t["other_name"]}</a>
-  <a class="btn" href="#contact">{t["cta"]}</a>
+<a class="skip" href="#main">{u["skip"]}</a>
+<header><div class="w"><a class="home" href="@/">{LOGO}</a>
+  <nav class="wide">{nav}</nav>
+  <a class="lang" href="{up}{other}{tail}" lang="{["en", "he"][self.i]}" hreflang="{["en", "he"][self.i]}">{["English", "עברית"][self.i]}</a>
+  <a class="btn" href="@/contact/"{contact_here}>{u["contact"]}</a>
+  <details class="menu"><summary>{u["menu"]}</summary><nav>{nav}<a href="@/contact/"{contact_here}>{u["contact"]}</a></nav></details>
 </div></header>
 <main id="main">
-<section class="hero"><div class="w">
-  <div><h1>{e(t["h1"])}</h1><p class="s">{e(t["sub"])}</p><a class="btn" href="#contact">{t["cta"]}</a></div>
-  <div class="pile">{app}{plan}{doc}</div>
-</div></section>
-<div class="body"><div class="w lay">
-<nav class="toc" aria-label="{t["contents"]}">{contents}</nav>
-<div>
-<section id="services"><h2>{e(t["sh"])}</h2>
-  <ul class="man">
-{services}
-  </ul>
-</section>
-<section id="how"><h2>{e(t["hh"])}</h2><ol class="st">{steps}</ol></section>
-<section id="about" class="ab"><h2>{e(t["ah"])}</h2><p>{e(t["ap"])}</p><ul>{people}</ul></section>
-<section id="contact" class="no"><h2>{e(t["ch"])}</h2><p>{e(t["cp"])}</p><a class="btn ltr" href="mailto:{EMAIL}">{EMAIL}</a></section>
-</div></div></div>
+{body}
 </main>
-<footer><div class="w">{LOGO}<span>© 2026 I&amp;D Projects</span></div></footer>
-<script src="{up}contents.js"></script>
+<footer><div class="w"><div>{LOGO}<p>{e(self.HOME["sub"])}</p></div><nav>{nav}<a href="@/contact/">{u["contact"]}</a></nav><div class="fm">{mails}</div><p class="c">© 2026 I&amp;D Projects</p></div></footer>
 </body>
 </html>
 '''
+        h = re.sub(r'"@/([^"#]*)', lambda m: '"' + ((up + self.base + m[1] + tail) or "./"), h).replace('"#/', '"' + up)
+        f = OUT / full / "index.html"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(h, encoding="utf-8")
+        PAGES.append(full)
 
-for lang, t in TEXT.items():
-    (OUT / t["path"]).mkdir(parents=True, exist_ok=True)
-    (OUT / t["path"] / "index.html").write_text(page(lang, t), encoding="utf-8")
+    def mailto(self, subject):
+        to = ",".join(v for v in C.EMAILS.values() if v)
+        return f"mailto:{to}?subject={quote(subject)}"
 
-(OUT / "404.html").write_text('''<!DOCTYPE html>
+    def mail(self, who, plain=False):
+        a = C.EMAILS[who]
+        if not a:
+            return "" if plain else f'<span class="soon">{self.UI["soon"]}</span>'
+        link = f'<a class="ltr" href="mailto:{a}">{a}</a>'
+        return link if plain else link + f'<button type="button" class="copy" data-copy="{a}" data-done="{self.UI["copied"]}">{self.UI["copy"]}</button>'
+
+    def head(self, h1, sub, extra=""):
+        return f'<section class="ph"><div class="w">{extra}<h1>{e(h1)}</h1><p class="s">{e(sub)}</p></div></section>\n'
+
+    def end(self):
+        u = self.UI
+        return f'<section class="end"><div class="w"><div class="pan"><div><h2>{e(u["ch"])}</h2><p>{e(u["cp"])}</p></div><a class="btn" href="@/contact/">{u["cta"]}</a></div></div></section>'
+
+    def steps(self):
+        return '<ol class="st">' + "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in self.STEPS) + "</ol>"
+
+    def demo(self, p):
+        data = json.dumps(self.DEMOS[p["demo"]], ensure_ascii=False).replace("<", "\\u003c")
+        return f'<div class="demo" data-demo="{p["demo"]}"><div class="stage">{self.pic[p["slug"]]}</div><script type="application/json">{data}</script></div><p class="fine">{e(self.UI["sample"])}</p>'
+
+    def cards(self, projects):
+        return '<ul class="cards">' + "".join(f'<li class="c-{p["demo"]}"><a href="@/projects/{p["slug"]}/"><div class="fr">{self.pic[p["slug"]]}</div><h3>{e(p["name"])}</h3><p>{e(p["line"])}</p></a></li>' for p in projects) + "</ul>"
+
+    def toc(self, items):
+        return f'<nav class="toc" aria-label="{self.UI["contents"]}">' + "".join(f'<a href="#{i}">{e(n)}</a>' for i, n in items) + "</nav>"
+
+    def build(self):
+        u, H, P = self.UI, self.HOME, self.PROJECTS
+        suffix = " | I&D Projects"
+        app, doc, slide, comp, plan = self.pics
+        rows = "".join(f'<li><a href="@/services/#{i}"><h3>{e(n)}</h3><p>{e(d)}</p></a></li>' for i, n, d, *_ in self.SERVICES)
+        kinds = lis(c[0] for c in self.CLIENTS)
+        self.write("", H["title"], H["desc"], f'''<section class="hero"><div class="w">
+  <div><h1>{e(H["h1"])}</h1><p class="s">{e(H["sub"])}</p><p class="two"><a class="btn" href="@/contact/">{u["cta"]}</a><a class="more" href="@/projects/">{H["see"]}</a></p></div>
+  <div class="pile">{app}{plan}{doc}</div>
+</div></section>
+<section class="sec"><div class="w"><h2>{H["sh"]}</h2><ul class="big">{rows}</ul></div></section>
+<section class="sec dark"><div class="w"><div class="intro"><h2>{e(H["dh"])}</h2><p>{e(H["dp"])}</p></div>{self.demo(P[0])}</div></section>
+<section class="sec"><div class="w"><div class="hr"><h2>{H["ph"]}</h2><a class="more" href="@/projects/">{u["all_projects"]}</a></div>{self.cards(P[1:])}</div></section>
+<section class="w"><div class="how"><h2>{H["hh"]}</h2>{self.steps()}</div></section>
+<section class="sec"><div class="w kinds"><h2>{H["kh"]}</h2><div><ul>{kinds}</ul><a class="more" href="@/clients/">{H["klink"]}</a></div></div></section>
+{self.end()}''')
+
+        S = self.SERVICES_PAGE
+        items = "".join(f'<section id="{i}"><h2>{e(n)}</h2><div class="sv"><div><p class="ld">{e(d)}</p><h3>{S["get"]}</h3><ul class="tk">{lis(g)}</ul><a class="more" href="@/projects/{ex}/">{u["see"]}</a></div>{self.pic[ex]}</div></section>' for i, n, d, g, ex in self.SERVICES)
+        self.write("services/", self.NAV[0][1] + suffix, S["desc"], self.head(S["h1"], S["sub"]) + f'<div class="body"><div class="w lay">{self.toc([s[:2] for s in self.SERVICES])}<div>{items}</div></div></div>' + self.end())
+
+        X = self.PROJECTS_PAGE
+        self.write("projects/", X["h1"] + suffix, X["desc"], self.head(X["h1"], X["sub"]) + f'<div class="w">{self.cards(P)}</div>' + self.end())
+        for n, p in enumerate(P):
+            nx = P[(n + 1) % len(P)]
+            names = [["הצורך", "The need"][self.i], ["מה עושים", "What we do"][self.i], self.SERVICES_PAGE["get"]]
+            self.write(f'projects/{p["slug"]}/', p["name"] + suffix, p["line"], f'''<section class="ph pj"><div class="w"><a class="more" href="@/projects/">{X["h1"]}</a><h1>{e(p["name"])}</h1><p class="s">{e(p["line"])}</p></div></section>
+<section class="dark dm"><div class="w"><p class="lead">{e(p["how"])}</p>{self.demo(p)}</div></section>
+<div class="w cs"><section><h2>{names[0]}</h2><p class="ld">{e(p["need"])}</p></section>
+<section><h2>{names[1]}</h2><ol class="nl">{lis(p["do"])}</ol></section>
+<section><h2>{names[2]}</h2><ul class="tk">{lis(p["get"])}</ul><p class="note">{e(self.NOTE)}</p></section></div>
+<section class="w nx"><a href="@/projects/{nx["slug"]}/"><span>{u["next"]}</span><b>{e(nx["name"])}</b></a></section>
+{self.end()}''')
+
+        K = self.CLIENTS_PAGE
+        krows = "".join(f'<li><h2>{e(a)}</h2><div><h3>{K["lack"]}</h3><p>{e(b)}</p></div><div><h3>{K["do"]}</h3><p>{e(c)}</p></div></li>' for a, b, c in self.CLIENTS)
+        self.write("clients/", self.NAV[2][1] + suffix, K["desc"], self.head(K["h1"], K["sub"]) + f'<div class="w"><ul class="kr">{krows}</ul><section class="not"><h2>{K["nh"]}</h2><p>{e(K["np"])}</p></section></div>' + self.end())
+
+        A = self.ABOUT
+        people = "".join(f'<li><span class="nm">{e(n)}</span><b>{e(r)}</b><span>{e(d)}</span>{self.mail(k, plain=True)}</li>' for k, n, r, d in self.PEOPLE)
+        self.write("about/", A["title"] + suffix, A["desc"], self.head(A["h1"], A["sub"]) + f'''<section class="ppl"><div class="w"><h2>{A["ph"]}</h2><ul>{people}</ul></div></section>
+<section class="sec"><div class="w why"><h2>{A["wh"]}</h2><div>{"".join(f"<p>{e(x)}</p>" for x in A["wp"])}</div></div></section>
+<section class="w"><div class="how"><h2>{A["hh"]}</h2>{self.steps()}</div></section>
+{self.end()}''')
+
+        R = self.CAREERS
+        fields = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in self.FIELDS)
+        self.write("careers/", R["title"] + suffix, R["desc"], self.head(R["h1"], R["sub"]) + f'''<div class="w car"><section><h2>{R["fh"]}</h2><ul class="fl">{fields}</ul></section>
+<section class="send"><h2>{R["sh"]}</h2><ul class="tk">{lis(R["send"])}</ul><a class="btn" href="{e(self.mailto(R["subject"]))}">{R["cta"]}</a>{"".join(self.mail(k, plain=True) for k, *_ in self.PEOPLE)}</section></div>''')
+
+        Q = self.CONTACT
+        topics = "".join(f'<label><input type="radio" name="topic" value="{e(n)}"{" checked" if j == 0 else ""}><span>{e(n)}</span></label>' for j, n in enumerate([s[1] for s in self.SERVICES] + [Q["other"]]))
+        direct = "".join(f'<li><span class="nm">{e(n)}</span><span>{e(r)}</span>{self.mail(k)}</li>' for k, n, r, _ in self.PEOPLE)
+        self.write("contact/", Q["title"] + suffix, Q["desc"], self.head(u["ch"], u["cp"]) + f'''<div class="w con"><form class="ask" data-to="{",".join(v for v in C.EMAILS.values() if v)}" data-subject="{Q["subject"]}"><h2>{Q["fh"]}</h2>
+<fieldset><legend>{Q["topic"]}</legend><div class="chips">{topics}</div></fieldset>
+<label class="ta"><span>{Q["msg"]}</span><textarea name="msg" rows="5" placeholder="{e(Q["ph"])}"></textarea></label>
+<button class="btn">{Q["go"]}</button><p class="fine">{e(Q["hint"])}</p></form>
+<section><h2>{Q["dh"]}</h2><ul class="dir">{direct}</ul></section></div>''')
+
+
+PAGES = []
+for i in (0, 1):
+    Site(i).build()
+
+if not PREVIEW:
+    (OUT / "404.html").write_text(f'''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><title>הדף לא נמצא | I&amp;D Projects</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head>
-<body><main class="missing w"><h1>הדף לא נמצא</h1><p lang="en" dir="ltr">This page does not exist.</p>
-<a class="btn" href="/">לדף הבית</a></main></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css{version("style.css")}"></head>
+<body><main class="missing"><div class="w"><h1>הדף לא נמצא</h1><p lang="en" dir="ltr">This page does not exist.</p>
+<p class="two"><a class="btn" href="/">לדף הבית</a><a class="btn" href="/en/" lang="en">Home page</a></p></div></main></body></html>
 ''', encoding="utf-8")
-(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-(OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}/</loc></url><url><loc>{SITE}/en/</loc></url></urlset>\n')
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}/{p}</loc></url>" for p in PAGES) + "</urlset>\n")
+print(len(PAGES), "pages")
