@@ -12,18 +12,18 @@ TEXT = {
   dir="rtl", path="", other="en/index.html", other_name="English", other_lang="en",
   title="I&D Projects | אפליקציות בהתאמה אישית, כתיבה טכנית, הדרכה, ייעוץ וניהול פרויקטים",
   desc="I&D Projects מגדירה, בונה, מתעדת ומטמיעה מערכות לחברות: אפליקציות בהתאמה אישית, כתיבה טכנית, הדרכה, ייעוץ וניהול פרויקטים.",
-  skip="דילוג לתוכן", nav=[("services","שירותים"),("how","איך עובדים"),("about","מי אנחנו")], cta="כתבו לנו",
-  h1="המערכת שלכם, בדיוק כמו שאתם עובדים",
+  skip="דילוג לתוכן", nav=[("services","שירותים"),("how","איך עובדים"),("about","מי אנחנו")], cta="כתבו לנו", contact="יצירת קשר",
+  h1="מבינים, בונים, מסבירים",
   sub="אפליקציות בהתאמה אישית, כתיבה טכנית, הדרכה, ייעוץ וניהול פרויקטים, מצוות אחד.",
   apps=("אפליקציות בהתאמה אישית","כשאין מוצר מדף שמתאים לדרך שבה אתם עובדים, אנחנו מגדירים איתכם את הדרישות ובונים אפליקציה סביב התהליך שלכם."),
   services=[("כתיבה טכנית","מדריכים, הוראות עבודה, נהלים ומסמכי אפיון, בשפה ברורה ובמבנה שקל למצוא בו תשובה."),
             ("הדרכה","הדרכות לעובדים וחומרי לימוד, מותאמים למערכת שלכם ולאנשים שמשתמשים בה."),
             ("ייעוץ","עזרה בבחירת כלים, בסידור תהליכי עבודה ובהחלטה מה לבנות ומה לקנות."),
             ("ניהול פרויקטים","תוכנית, לוח זמנים ואחריות ברורה, עם תמונת מצב אחת שכולם רואים.")],
-  hh="מהדרישות ועד ההטמעה",
+  sh="השירותים", hh="איך עובדים", contents="תוכן הדף",
   steps=[("מגדירים","מבינים מה צריך וכותבים דרישות ברורות."),("בונים","מפתחים בשלבים ומראים לכם תוך כדי."),
          ("מתעדים","כותבים מדריכים שאנשים באמת קוראים."),("מדריכים","מלמדים את הצוות עד שהוא מסתדר לבד.")],
-  ah="שני מייסדים, צוות אחד",
+  ah="מי אנחנו",
   ap="אתם עובדים ישירות עם שני האנשים שהקימו את החברה, מהשיחה הראשונה ועד הסוף.",
   people=[("ינון קנר",'מנכ"ל ומייסד שותף'),("דני גלמן",'משנה למנכ"ל ומייסד שותף')],
   ch="ספרו לנו מה אתם צריכים",
@@ -41,18 +41,18 @@ TEXT = {
   dir="ltr", path="en/", other="../index.html", other_name="עברית", other_lang="he",
   title="I&D Projects | Custom applications, technical writing, training, consulting and project management",
   desc="I&D Projects defines, builds, documents and rolls out systems for companies: custom applications, technical writing, training, consulting and project management.",
-  skip="Skip to content", nav=[("services","Services"),("how","How we work"),("about","About")], cta="Write to us",
-  h1="Your system, built the way you work",
+  skip="Skip to content", nav=[("services","Services"),("how","How we work"),("about","About")], cta="Write to us", contact="Contact",
+  h1="We understand it, build it and explain it",
   sub="Custom applications, technical writing, training, consulting and project management, from one team.",
   apps=("Custom applications","When no off-the-shelf product fits the way you work, we define the requirements with you and build an application around your process."),
   services=[("Technical writing","Guides, work instructions, procedures and specifications, in plain language and organised so answers are easy to find."),
             ("Training","Staff training and learning materials, made for your system and the people who use it."),
             ("Consulting","Help choosing tools, sorting out work processes and deciding what to build and what to buy."),
             ("Project management","A plan, a schedule and clear ownership, with one status picture that everyone can see.")],
-  hh="From requirements to rollout",
+  sh="Services", hh="How we work", contents="On this page",
   steps=[("Define","We learn what you need and write clear requirements."),("Build","We develop in stages and show you as we go."),
          ("Document","We write guides that people actually read."),("Train","We teach your team until they manage on their own.")],
-  ah="Two founders, one team",
+  ah="About us",
   ap="You work directly with the two people who founded the company, from the first conversation to the end.",
   people=[("Inon Kanner","CEO and co-founder"),("Danny Gelman","Deputy CEO and co-founder")],
   ch="Tell us what you need",
@@ -81,12 +81,13 @@ def pictures(t):
     comp = f'<div class="pc cmp" {HIDE}><b>{e(c["title"])}</b><div><span></span><span>{e(c["cols"][0])}</span><span>{e(c["cols"][1])}</span></div>' + "".join(f'<div><span>{e(q)}</span><span{y(w == 1)}>{e(l)}</span><span{y(w == 2)}>{e(r)}</span></div>' for q, l, r, w in c["rows"]) + "</div>"
     bars = [("28%", "0%"), ("44%", "22%"), ("34%", "48%"), ("20%", "80%")]
     plan = f'<div class="pc gan" {HIDE}><b>{e(p[0])}</b>' + "".join(f'<div{" class=h" if i == 3 else ""}><span>{e(n)}</span><u style="--n:{w};--s:{o}"></u></div>' for i, (n, (w, o)) in enumerate(zip(p[1], bars))) + "</div>"
-    return app, [doc, slide, comp, plan]
+    return app, doc, slide, comp, plan
 
 def page(lang, t):
     up = "../" if t["path"] else ""
-    app, pics = pictures(t)
-    rows = "\n".join(f'    <li><div><h3>{e(a)}</h3><p>{e(b)}</p></div><div class="art">{pic}</div></li>' for (a, b), pic in zip(t["services"], pics))
+    app, doc, slide, comp, plan = pictures(t)
+    services = "\n".join(f'    <li><div class="tx"><h3>{e(a)}</h3><p>{e(b)}</p></div>{pic}</li>' for (a, b), pic in zip([t["apps"]] + t["services"], [app, doc, slide, comp, plan]))
+    contents = "".join(f'<a href="#{i}">{e(n)}</a>' for i, n in t["nav"] + [("contact", t["contact"])])
     steps = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in t["steps"])
     people = "".join(f'<li><span class="nm">{e(a)}</span><span>{e(b)}</span></li>' for a, b in t["people"])
     return f'''<!DOCTYPE html>
@@ -96,7 +97,7 @@ def page(lang, t):
 <title>{e(t["title"])}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{e(t["desc"])}">
-<meta name="theme-color" content="#2b4bf2">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="{SITE}/{t["path"]}">
 <link rel="alternate" hreflang="he" href="{SITE}/">
 <link rel="alternate" hreflang="en" href="{SITE}/en/">
@@ -114,31 +115,31 @@ def page(lang, t):
 </head>
 <body>
 <a class="skip" href="#main">{t["skip"]}</a>
-<div class="top">
 <header><div class="w">{LOGO}
   <nav>{"".join(f'<a href="#{i}">{e(n)}</a>' for i, n in t["nav"])}</nav>
   <a class="lang" href="{t["other"]}" lang="{t["other_lang"]}" hreflang="{t["other_lang"]}">{t["other_name"]}</a>
   <a class="btn" href="#contact">{t["cta"]}</a>
 </div></header>
-<section class="hero"><div class="w">
-  <h1>{e(t["h1"])}</h1>
-  <p>{e(t["sub"])}</p>
-  <a class="btn" href="#contact">{t["cta"]}</a>
-  <div class="stage">{app}</div>
-</div></section>
-</div>
 <main id="main">
-<section class="w one" id="services"><h2>{e(t["apps"][0])}</h2><p>{e(t["apps"][1])}</p></section>
-<section class="w">
-  <ul class="rows">
-{rows}
+<section class="hero"><div class="w">
+  <div><h1>{e(t["h1"])}</h1><p class="s">{e(t["sub"])}</p><a class="btn" href="#contact">{t["cta"]}</a></div>
+  <div class="pile">{app}{plan}{doc}</div>
+</div></section>
+<div class="body"><div class="w lay">
+<nav class="toc" aria-label="{t["contents"]}">{contents}</nav>
+<div>
+<section id="services"><h2>{e(t["sh"])}</h2>
+  <ul class="man">
+{services}
   </ul>
 </section>
-<section class="how sec" id="how"><div class="w"><h2>{e(t["hh"])}</h2><ol>{steps}</ol></div></section>
-<section class="about sec" id="about"><div class="w"><div><h2>{e(t["ah"])}</h2><p>{e(t["ap"])}</p></div><ul>{people}</ul></div></section>
-<section class="contact sec" id="contact"><div class="w"><h2>{e(t["ch"])}</h2><div><p>{e(t["cp"])}</p><a class="btn ltr" href="mailto:{EMAIL}">{EMAIL}</a></div></div></section>
+<section id="how"><h2>{e(t["hh"])}</h2><ol class="st">{steps}</ol></section>
+<section id="about" class="ab"><h2>{e(t["ah"])}</h2><p>{e(t["ap"])}</p><ul>{people}</ul></section>
+<section id="contact" class="no"><h2>{e(t["ch"])}</h2><p>{e(t["cp"])}</p><a class="btn ltr" href="mailto:{EMAIL}">{EMAIL}</a></section>
+</div></div></div>
 </main>
 <footer><div class="w">{LOGO}<span>© 2026 I&amp;D Projects</span></div></footer>
+<script src="{up}contents.js"></script>
 </body>
 </html>
 '''

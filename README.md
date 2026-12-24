@@ -4,6 +4,7 @@ A static site in Hebrew (`/`) and English (`/en/`). No cookies, trackers or outs
 
 - `build.py`: all the wording, in both languages. Edit it, then run `python3 build.py`.
 - `public/style.css`: the look. Brand colours are the variables at the top.
+- `public/contents.js`: marks the current section in the side contents list.
 - `public/`: the finished site, ready to publish as is.
 
 Every push to `main` publishes `public/` through GitHub Pages (`.github/workflows/deploy.yml`).
