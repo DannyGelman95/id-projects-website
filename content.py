@@ -126,12 +126,12 @@ CLIENTS = [
 ABOUT = dict(h1="אתם עובדים ישירות עם מי שהקים את החברה||You work directly with the people who founded the company",
   sub="I&D הם ינון ודני. שנינו איתכם מהשיחה הראשונה ועד שהצוות מסתדר לבד.||I&D stands for Inon and Danny. We are both with you from the first conversation until your team manages alone.",
   title="אודות||About us",
-  desc="I&D Projects הוקמה על ידי ינון קנר ודני גלמן. כך אנחנו עובדים.||I&D Projects was founded by Inon Kanner and Danny Gelman. This is how we work.",
+  desc="I&D Projects הוקמה על ידי ינון כנר ודני גלמן. כך אנחנו עובדים.||I&D Projects was founded by Inon Kanner and Danny Gelman. This is how we work.",
   wh="למה לחבר בין הדברים||Why we keep it all together",
   wp=["בהרבה פרויקטים אחד מגדיר, אחר מפתח, ומישהו שלישי כותב את המדריך כשהכול כבר גמור. בכל מעבר כזה הולך לאיבוד משהו.||In many projects one party defines, another develops, and a third writes the guide when everything is already finished. Something gets lost at every handover.",
       "אצלנו אותם אנשים מבינים את הצורך, בונים, כותבים ומלמדים. לכן המדריך מתאר את מה שנבנה באמת, וההדרכה עונה על מה שבאמת שואלים.||With us the same people understand the need, build, write and teach. So the guide describes what was really built, and the training answers what people really ask."],
   ph="המייסדים||The founders", hh="איך עובדים||How we work")
-PEOPLE = [("inon", "ינון קנר||Inon Kanner", 'מנכ"ל ומייסד שותף||CEO and co-founder', "ניהול החברה ועבודה עם לקוחות||Running the company and client work"),
+PEOPLE = [("inon", "ינון כנר||Inon Kanner", 'מנכ"ל ומייסד שותף||CEO and co-founder', "ניהול החברה ועבודה עם לקוחות||Running the company and client work"),
           ("danny", "דני גלמן||Danny Gelman", 'משנה למנכ"ל ומייסד שותף||Deputy CEO and co-founder', "הדרכה, ניהול צוות ועבודה עם לקוחות||Training, team management and client work")]
 
 CAREERS = dict(h1="אוהבים להסביר דברים מורכבים?||Do you like explaining complex things?", title="דרושים||Careers",
