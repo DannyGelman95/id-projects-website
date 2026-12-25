@@ -5,6 +5,7 @@ A static site in Hebrew (`/`) and English (`/en/`). No cookies, trackers or outs
 - `content.py`: all the wording, in both languages, and the contact addresses. Edit it, then run `python3 build.py`.
 - `build.py`: the page templates.
 - `public/style.css`: the look. Brand colours are the variables at the top.
+- `public/logo.svg`: the logo mark (logo 22 of the brand kit). `favicon.svg` is the same mark with larger letters.
 - `public/site.js`: the working examples, the contact form (it opens the visitor's own email program) and the side contents list.
 - `public/`: the finished site, ready to publish as is.
 

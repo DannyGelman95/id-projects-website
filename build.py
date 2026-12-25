@@ -13,7 +13,7 @@ PREVIEW = len(sys.argv) > 1
 OUT = Path(sys.argv[1]) if PREVIEW else ROOT / "public"
 if PREVIEW:
     shutil.copytree(ROOT / "public", OUT, dirs_exist_ok=True)
-LOGO = '<span class="logo">I<i>&amp;</i>D Projects</span>'
+LOGO = '<span class="logo"><img src="#/logo.svg" alt="I&amp;D" width="52" height="52">Projects</span>'
 HIDE = 'aria-hidden="true"'
 version = lambda f: "" if PREVIEW else "?v=" + hashlib.md5((ROOT / "public" / f).read_bytes()).hexdigest()[:8]
 
@@ -82,10 +82,10 @@ class Site:
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/{full}">
-<meta property="og:image" content="{SITE}/share-{self.lang}.png">
+<meta property="og:image" content="{SITE}/share-{self.lang}.png{version(f"share-{self.lang}.png")}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="#/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="#/apple-touch-icon.png">
+<link rel="icon" href="#/favicon.svg{version("favicon.svg")}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="#/apple-touch-icon.png{version("apple-touch-icon.png")}">
 <link rel="stylesheet" href="#/style.css{version("style.css")}">
 <script defer src="#/site.js{version("site.js")}"></script>
 </head>
